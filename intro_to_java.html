@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Introduction to Java — Complete Notes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#0D1117;--surface:#161B22;--card:#21262D;--border:#30363D;
+      --text:#E6EDF3;--muted:#8B949E;--accent:#F05A28;--accent2:#FF8C5A;
+      --blue:#58A6FF;--green:#3FB950;--purple:#BC8CFF;--yellow:#E3B341;
+      --font-mono:'JetBrains Mono',monospace;--font-body:'Inter',sans-serif;
+    }
+    html{scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--text);font-family:var(--font-body);line-height:1.7;overflow-x:hidden}
+
+    /* ── NAV ── */
+    nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:56px;background:rgba(13,17,23,0.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+    .nav-logo{font-family:var(--font-mono);font-weight:700;font-size:1rem;color:var(--accent)}
+    .nav-logo span{color:var(--text)}
+    .nav-units{display:flex;gap:0;list-style:none}
+    .nav-units a{color:var(--muted);text-decoration:none;font-size:0.78rem;font-weight:500;padding:0.3rem 0.7rem;border-radius:5px;transition:color .2s,background .2s}
+    .nav-units a:hover{color:var(--text);background:var(--card)}
+    .nav-badge{background:var(--accent);color:#fff;padding:.25rem .75rem;border-radius:5px;font-size:.78rem;font-weight:700;font-family:var(--font-mono)}
+
+    /* ── HERO ── */
+    .hero{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:5rem 2rem 3rem;position:relative;overflow:hidden}
+    .hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 65% 40%,rgba(240,90,40,.10) 0%,transparent 70%),radial-gradient(ellipse 45% 55% at 20% 65%,rgba(88,166,255,.07) 0%,transparent 60%);pointer-events:none}
+    .hero-inner{max-width:1100px;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+    .hero-tag{display:inline-block;font-family:var(--font-mono);font-size:.72rem;color:var(--accent);border:1px solid var(--accent);padding:.2rem .65rem;border-radius:4px;margin-bottom:1.2rem;letter-spacing:.08em;text-transform:uppercase}
+    .hero h1{font-family:var(--font-mono);font-size:clamp(2rem,4.5vw,3.2rem);font-weight:700;line-height:1.1;letter-spacing:-.03em;margin-bottom:1rem}
+    .hero h1 .hi{color:var(--accent)}
+    .hero p{color:var(--muted);font-size:1rem;max-width:460px;line-height:1.8;margin-bottom:1.75rem}
+    .hero-btns{display:flex;gap:.75rem;flex-wrap:wrap}
+    .btn-primary{background:var(--accent);color:#fff;padding:.6rem 1.4rem;border-radius:7px;font-weight:600;font-size:.9rem;text-decoration:none;transition:background .2s}
+    .btn-primary:hover{background:var(--accent2)}
+    .btn-ghost{background:transparent;color:var(--text);padding:.6rem 1.4rem;border-radius:7px;font-size:.9rem;text-decoration:none;border:1px solid var(--border);transition:border-color .2s}
+    .btn-ghost:hover{border-color:var(--muted)}
+
+    /* ── CODE WINDOW ── */
+    .code-window{background:var(--surface);border:1px solid var(--border);border-radius:11px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+    .code-titlebar{background:var(--card);padding:.65rem 1rem;display:flex;align-items:center;gap:.45rem;border-bottom:1px solid var(--border)}
+    .dot{width:11px;height:11px;border-radius:50%}
+    .dot-r{background:#FF5F57}.dot-y{background:#FFBD2E}.dot-g{background:#28C840}
+    .code-filename{margin-left:.4rem;font-family:var(--font-mono);font-size:.75rem;color:var(--muted)}
+    .code-body{padding:1.25rem;font-family:var(--font-mono);font-size:.82rem;line-height:1.75;min-height:200px}
+    .ln{color:var(--border);user-select:none;display:inline-block;width:1.5rem;text-align:right;margin-right:1rem}
+    .kw{color:var(--purple)}.cls{color:var(--yellow)}.fn{color:var(--blue)}.str{color:var(--green)}.cm{color:var(--muted);font-style:italic}
+    .cursor{display:inline-block;width:2px;height:1em;background:var(--accent);vertical-align:text-bottom;animation:blink 1s step-end infinite}
+    @keyframes blink{50%{opacity:0}}
+
+    /* ── UNITS NAV BAR ── */
+    .units-bar{background:var(--surface);border-bottom:1px solid var(--border);padding:.75rem 2rem;display:flex;gap:.5rem;flex-wrap:wrap;position:sticky;top:56px;z-index:100}
+    .unit-pill{background:var(--card);color:var(--muted);border:1px solid var(--border);border-radius:6px;padding:.3rem .85rem;font-size:.78rem;font-family:var(--font-mono);text-decoration:none;transition:all .2s;white-space:nowrap}
+    .unit-pill:hover{border-color:var(--accent);color:var(--accent)}
+
+    /* ── SECTION COMMON ── */
+    .unit-section{padding:4rem 2rem;border-bottom:1px solid var(--border)}
+    .unit-section:nth-child(even){background:var(--surface)}
+    .container{max-width:1050px;margin:0 auto}
+    .unit-header{margin-bottom:2.5rem}
+    .unit-badge{display:inline-block;font-family:var(--font-mono);font-size:.7rem;background:var(--accent);color:#fff;padding:.2rem .6rem;border-radius:4px;margin-bottom:.6rem}
+    .unit-title{font-family:var(--font-mono);font-size:clamp(1.4rem,3vw,2rem);font-weight:700;letter-spacing:-.02em;margin-bottom:.5rem}
+    .unit-sub{color:var(--muted);font-size:.9rem;line-height:1.7;max-width:650px}
+
+    /* ── TOPIC CARDS ── */
+    .topics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:1.25rem}
+    .topic-card{background:var(--card);border:1px solid var(--border);border-radius:9px;overflow:hidden;transition:border-color .2s,transform .2s}
+    .topic-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+    .topic-head{background:rgba(240,90,40,.08);border-bottom:1px solid var(--border);padding:.75rem 1rem;display:flex;align-items:center;gap:.6rem}
+    .topic-icon{font-size:1.1rem}
+    .topic-head h3{font-family:var(--font-mono);font-size:.88rem;font-weight:600}
+    .topic-body{padding:1rem}
+    .topic-body p{color:var(--muted);font-size:.85rem;line-height:1.7;margin-bottom:.85rem}
+    .topic-body p:last-child{margin-bottom:0}
+
+    /* ── CODE SNIPPETS ── */
+    .code-snippet{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:.85rem 1rem;font-family:var(--font-mono);font-size:.78rem;line-height:1.75;overflow-x:auto;margin-top:.6rem}
+    .code-snippet .kw{color:var(--purple)}.code-snippet .cls{color:var(--yellow)}.code-snippet .fn{color:var(--blue)}.code-snippet .str{color:var(--green)}.code-snippet .cm{color:var(--muted);font-style:italic}
+
+    /* ── TABLE ── */
+    .note-table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.82rem}
+    .note-table th{background:var(--card);color:var(--accent);font-family:var(--font-mono);font-weight:600;padding:.6rem .85rem;border:1px solid var(--border);text-align:left}
+    .note-table td{padding:.55rem .85rem;border:1px solid var(--border);color:var(--muted);vertical-align:top}
+    .note-table tr:hover td{background:rgba(255,255,255,.03)}
+
+    /* ── INFO BOXES ── */
+    .info-box{background:rgba(88,166,255,.08);border:1px solid rgba(88,166,255,.25);border-radius:7px;padding:.9rem 1.1rem;margin:1rem 0;font-size:.85rem;color:var(--blue)}
+    .warn-box{background:rgba(240,90,40,.08);border:1px solid rgba(240,90,40,.25);border-radius:7px;padding:.9rem 1.1rem;margin:1rem 0;font-size:.85rem;color:var(--accent2)}
+
+    /* ── DEFINITION LIST ── */
+    .def-list{display:flex;flex-direction:column;gap:.65rem;margin:.75rem 0}
+    .def-item{background:var(--card);border:1px solid var(--border);border-radius:7px;padding:.75rem 1rem}
+    .def-term{font-family:var(--font-mono);font-size:.82rem;color:var(--yellow);font-weight:600;margin-bottom:.2rem}
+    .def-desc{font-size:.83rem;color:var(--muted);line-height:1.6}
+
+    /* ── BUZZWORDS GRID ── */
+    .buzz-grid{display:flex;flex-wrap:wrap;gap:.5rem;margin:.75rem 0}
+    .buzz-pill{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:.3rem .85rem;font-family:var(--font-mono);font-size:.75rem;color:var(--text)}
+
+    /* ── EXCEPTION FLOW ── */
+    .flow-diagram{display:flex;flex-direction:column;gap:.4rem;margin:1rem 0;max-width:380px}
+    .flow-box{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:.55rem 1rem;text-align:center;font-family:var(--font-mono);font-size:.78rem}
+    .flow-arrow{text-align:center;color:var(--muted);font-size:.85rem}
+    .flow-box.accent-box{border-color:var(--accent);color:var(--accent)}
+    .flow-box.green-box{border-color:var(--green);color:var(--green)}
+    .flow-box.blue-box{border-color:var(--blue);color:var(--blue)}
+
+    /* ── FOOTER ── */
+    footer{border-top:1px solid var(--border);padding:2rem 2rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+    .footer-logo{font-family:var(--font-mono);font-weight:700;color:var(--accent)}
+    footer p{color:var(--muted);font-size:.8rem}
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:768px){
+      .hero-inner{grid-template-columns:1fr;gap:2rem}
+      .code-window{display:none}
+      nav{padding:0 1rem}
+      .nav-units{display:none}
+    }
+    @media(prefers-reduced-motion:reduce){.cursor{animation:none}}
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Java<span>.notes</span></div>
+  <ul class="nav-units">
+    <li><a href="#unit1">Unit I</a></li>
+    <li><a href="#unit2">Unit II</a></li>
+    <li><a href="#unit3">Unit III</a></li>
+    <li><a href="#unit4">Unit IV</a></li>
+    <li><a href="#unit5">Unit V</a></li>
+  </ul>
+  <div class="nav-badge">B.Tech II–II</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-tag">// R20A0508 · 2021-22</div>
+      <h1><span class="hi">Java Programming</span><br>Complete Notes</h1>
+      <p>All five units of the JNTUH Java Programming curriculum — OOP concepts, inheritance, exception handling, collections, JDBC, Swing and event handling — in one place.</p>
+      <div class="hero-btns">
+        <a href="#unit1" class="btn-primary">Start from Unit I</a>
+        <a href="#unit5" class="btn-ghost">Jump to Unit V →</a>
+      </div>
+    </div>
+    <div class="code-window">
+      <div class="code-titlebar">
+        <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+        <span class="code-filename">HelloWorld.java</span>
+      </div>
+      <div class="code-body" id="codeDisplay"></div>
+    </div>
+  </div>
+</section>
+
+<!-- UNITS BAR -->
+<div class="units-bar">
+  <a class="unit-pill" href="#unit1">I · Basics &amp; OOP</a>
+  <a class="unit-pill" href="#unit2">II · Inheritance &amp; Interfaces</a>
+  <a class="unit-pill" href="#unit3">III · Exceptions &amp; Threads</a>
+  <a class="unit-pill" href="#unit4">IV · Collections &amp; JDBC</a>
+  <a class="unit-pill" href="#unit5">V · Swing &amp; Events</a>
+</div>
+
+<!-- ══════════════════════════════════════════ UNIT I ══════════════════════════════════════════ -->
+<section class="unit-section" id="unit1">
+<div class="container">
+  <div class="unit-header">
+    <div class="unit-badge">UNIT I</div>
+    <div class="unit-title">Java Basics, OOP &amp; Classes</div>
+    <div class="unit-sub">History of Java, data types, variables, operators, control flow, arrays, classes, objects, constructors, recursion, String class, garbage collection.</div>
+  </div>
+
+  <div class="topics-grid">
+
+    <!-- History -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">📜</span><h3>History of Java</h3></div>
+      <div class="topic-body">
+        <p>Conceived by <strong style="color:var(--text)">James Gosling, Patrick Naughton, Chris Warth, Ed Frank</strong> and <strong style="color:var(--text)">Mike Sheridan</strong> at Sun Microsystems in 1991. Originally called <em>Oak</em>, it took 18 months to produce the first working version. Publicly announced as <em>Java</em> in spring 1995.</p>
+        <p>Goal: a portable, platform-independent language whose compiled bytecode runs on any CPU via the JVM — solving the C/C++ problem of needing separate compilers per target platform.</p>
+        <div class="buzz-grid">
+          <span class="buzz-pill">Simple</span><span class="buzz-pill">Secure</span><span class="buzz-pill">Portable</span>
+          <span class="buzz-pill">Object-Oriented</span><span class="buzz-pill">Robust</span><span class="buzz-pill">Multithreaded</span>
+          <span class="buzz-pill">Architecture-Neutral</span><span class="buzz-pill">Interpreted</span>
+          <span class="buzz-pill">High Performance</span><span class="buzz-pill">Distributed</span><span class="buzz-pill">Dynamic</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- OOP Concepts -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">🧱</span><h3>OOP vs POP</h3></div>
+      <div class="topic-body">
+        <div class="def-list">
+          <div class="def-item"><div class="def-term">POP (Procedure-Oriented)</div><div class="def-desc">Emphasis on actions (functions). Data moves openly. Top-down design. Weak data security.</div></div>
+          <div class="def-item"><div class="def-term">OOP (Object-Oriented)</div><div class="def-desc">Emphasis on data. Programs divided into objects with methods. Data is hidden. Bottom-up design. Supports reusability.</div></div>
+          <div class="def-item"><div class="def-term">Key OOP Concepts</div><div class="def-desc"><strong style="color:var(--yellow)">Encapsulation</strong> — wrap data + methods.<br><strong style="color:var(--yellow)">Inheritance</strong> — subclass extends superclass.<br><strong style="color:var(--yellow)">Polymorphism</strong> — one interface, many implementations.<br><strong style="color:var(--yellow)">Abstraction</strong> — hide complexity, expose interfaces.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Data Types -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">📊</span><h3>Data Types</h3></div>
+      <div class="topic-body">
+        <p>Java defines <strong style="color:var(--text)">8 primitive types</strong> in 4 groups:</p>
+        <table class="note-table">
+          <tr><th>Type</th><th>Width</th><th>Range</th></tr>
+          <tr><td class="kw" style="color:var(--purple)">byte</td><td>8 bit</td><td>–128 to 127</td></tr>
+          <tr><td class="kw" style="color:var(--purple)">short</td><td>16 bit</td><td>–32,768 to 32,767</td></tr>
+          <tr><td class="kw" style="color:var(--purple)">int</td><td>32 bit</td><td>–2.1B to 2.1B</td></tr>
+          <tr><td class="kw" style="color:var(--purple)">long</td><td>64 bit</td><td>–9.2Q to 9.2Q</td></tr>
+          <tr><td class="kw" style="color:var(--purple)">float</td><td>32 bit</td><td>±3.4e38</td></tr>
+          <tr><td class="kw" style="color:var(--purple)">double</td><td>64 bit</td><td>±1.8e308</td></tr>
+          <tr><td class="kw" style="color:var(--purple)">char</td><td>16 bit</td><td>Unicode 0–65535</td></tr>
+          <tr><td class="kw" style="color:var(--purple)">boolean</td><td>—</td><td>true / false</td></tr>
+        </table>
+        <div class="code-snippet">
+<span class="kw">int</span> a = <span class="str">42</span>; &nbsp;&nbsp;<span class="cm">// most common integer</span><br>
+<span class="kw">double</span> pi = <span class="str">3.14159</span>;<br>
+<span class="kw">char</span> ch = <span class="str">'J'</span>; &nbsp;<span class="cm">// Unicode char</span><br>
+<span class="kw">boolean</span> ok = <span class="str">true</span>;
+        </div>
+      </div>
+    </div>
+
+    <!-- Variables & Scope -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">📌</span><h3>Variables, Scope &amp; Lifetime</h3></div>
+      <div class="topic-body">
+        <p>All variables must be declared before use. Declaration syntax:</p>
+        <div class="code-snippet"><span class="kw">type</span> identifier [= value];</div>
+        <p style="margin-top:.6rem">Scope is defined by curly braces <code style="color:var(--blue)">{}</code>. A variable declared inside a block is not visible outside it. Instance variables belong to the class; local variables belong to the method.</p>
+        <div class="code-snippet">
+<span class="kw">int</span> x = <span class="str">10</span>; <span class="cm">// outer scope</span><br>
+{<br>
+&nbsp;&nbsp;<span class="kw">int</span> y = <span class="str">20</span>; <span class="cm">// inner scope</span><br>
+} <span class="cm">// y gone here</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Operators -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">➕</span><h3>Operators</h3></div>
+      <div class="topic-body">
+        <table class="note-table">
+          <tr><th>Category</th><th>Operators</th></tr>
+          <tr><td>Arithmetic</td><td><code>+ - * / % ++ --</code></td></tr>
+          <tr><td>Relational</td><td><code>== != &gt; &lt; &gt;= &lt;=</code></td></tr>
+          <tr><td>Logical</td><td><code>&amp;&amp; || !</code></td></tr>
+          <tr><td>Bitwise</td><td><code>&amp; | ^ ~ &lt;&lt; &gt;&gt; &gt;&gt;&gt;</code></td></tr>
+          <tr><td>Assignment</td><td><code>= += -= *= /= %=</code></td></tr>
+          <tr><td>Ternary</td><td><code>condition ? a : b</code></td></tr>
+        </table>
+        <div class="code-snippet">
+<span class="kw">int</span> max = (a &gt; b) <span class="str">?</span> a : b; <span class="cm">// ternary</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Control Flow -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">🔀</span><h3>Control Flow</h3></div>
+      <div class="topic-body">
+        <p><strong style="color:var(--text)">if / else-if / else, switch, while, do-while, for</strong> — all standard. Key points:</p>
+        <div class="code-snippet">
+<span class="cm">// for loop</span><br>
+<span class="kw">for</span>(<span class="kw">int</span> i=<span class="str">0</span>; i&lt;<span class="str">5</span>; i++) { ... }<br><br>
+<span class="cm">// do-while (runs at least once)</span><br>
+<span class="kw">do</span> { ... } <span class="kw">while</span>(condition);<br><br>
+<span class="cm">// switch</span><br>
+<span class="kw">switch</span>(expr) {<br>
+&nbsp;&nbsp;<span class="kw">case</span> <span class="str">1</span>: ...; <span class="kw">break</span>;<br>
+&nbsp;&nbsp;<span class="kw">default</span>: ...;<br>
+}
+        </div>
+        <div class="info-box">💡 <code>break</code> exits a loop or switch. <code>continue</code> skips to the next iteration. <code>return</code> exits a method.</div>
+      </div>
+    </div>
+
+    <!-- Arrays -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">📋</span><h3>Arrays</h3></div>
+      <div class="topic-body">
+        <p>Arrays are groups of like-typed variables referred to by a common name. Size is fixed at creation.</p>
+        <div class="code-snippet">
+<span class="cm">// 1-D array</span><br>
+<span class="kw">int</span>[] months = <span class="kw">new int</span>[<span class="str">12</span>];<br>
+months[<span class="str">0</span>] = <span class="str">31</span>; months[<span class="str">1</span>] = <span class="str">28</span>;<br><br>
+<span class="cm">// 2-D array</span><br>
+<span class="kw">int</span>[][] grid = <span class="kw">new int</span>[<span class="str">4</span>][<span class="str">5</span>];
+        </div>
+        <p>Multidimensional arrays are <em>arrays of arrays</em>. Each sub-array can have a different length.</p>
+      </div>
+    </div>
+
+    <!-- Classes & Objects -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">🏗️</span><h3>Classes &amp; Objects</h3></div>
+      <div class="topic-body">
+        <p>A <strong style="color:var(--text)">class</strong> is a template/blueprint. An <strong style="color:var(--text)">object</strong> is an instance created with <code class="kw" style="color:var(--purple)">new</code>.</p>
+        <div class="code-snippet">
+<span class="kw">class</span> <span class="cls">Box</span> {<br>
+&nbsp;&nbsp;<span class="kw">double</span> width, height, depth;<br>
+&nbsp;&nbsp;<span class="cls">Box</span>(<span class="kw">double</span> w, <span class="kw">double</span> h, <span class="kw">double</span> d){<br>
+&nbsp;&nbsp;&nbsp;&nbsp;width=w; height=h; depth=d;<br>
+&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;<span class="kw">double</span> <span class="fn">volume</span>(){<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> width * height * depth;<br>
+&nbsp;&nbsp;}<br>
+}<br>
+<span class="cls">Box</span> b = <span class="kw">new</span> <span class="cls">Box</span>(<span class="str">3</span>,<span class="str">4</span>,<span class="str">5</span>);
+        </div>
+      </div>
+    </div>
+
+    <!-- Access Control -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">🔑</span><h3>Access Control &amp; <code>this</code></h3></div>
+      <div class="topic-body">
+        <table class="note-table">
+          <tr><th>Modifier</th><th>Class</th><th>Package</th><th>Subclass</th><th>World</th></tr>
+          <tr><td><code>private</code></td><td>✅</td><td>❌</td><td>❌</td><td>❌</td></tr>
+          <tr><td><em>default</em></td><td>✅</td><td>✅</td><td>❌</td><td>❌</td></tr>
+          <tr><td><code>protected</code></td><td>✅</td><td>✅</td><td>✅</td><td>❌</td></tr>
+          <tr><td><code>public</code></td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
+        </table>
+        <p style="margin-top:.6rem"><code style="color:var(--blue)">this</code> refers to the current object inside any method — useful when parameter names shadow instance variables.</p>
+        <div class="code-snippet">
+<span class="cls">Box</span>(<span class="kw">double</span> width, <span class="kw">double</span> height) {<br>
+&nbsp;&nbsp;<span class="kw">this</span>.width = width; <span class="cm">// resolve shadow</span><br>
+}
+        </div>
+      </div>
+    </div>
+
+    <!-- Overloading & Constructors -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">🔁</span><h3>Method &amp; Constructor Overloading</h3></div>
+      <div class="topic-body">
+        <p>Multiple methods with the <strong style="color:var(--text)">same name but different parameter lists</strong> — resolved by the compiler at compile time.</p>
+        <div class="code-snippet">
+<span class="kw">void</span> <span class="fn">test</span>() { ... }<br>
+<span class="kw">void</span> <span class="fn">test</span>(<span class="kw">int</span> a) { ... }<br>
+<span class="kw">double</span> <span class="fn">test</span>(<span class="kw">double</span> a) { ... }
+        </div>
+        <p style="margin-top:.6rem">Constructors can also be overloaded to create objects in different ways (e.g. with dimensions vs. with a default cube).</p>
+      </div>
+    </div>
+
+    <!-- Recursion -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">🌀</span><h3>Recursion</h3></div>
+      <div class="topic-body">
+        <p>A method that calls itself. Classic example — factorial:</p>
+        <div class="code-snippet">
+<span class="kw">int</span> <span class="fn">fact</span>(<span class="kw">int</span> n) {<br>
+&nbsp;&nbsp;<span class="kw">if</span>(n == <span class="str">1</span>) <span class="kw">return</span> <span class="str">1</span>;<br>
+&nbsp;&nbsp;<span class="kw">return</span> <span class="fn">fact</span>(n-<span class="str">1</span>) * n;<br>
+}<br>
+<span class="cm">// fact(5) → 120</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- String Class -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">📝</span><h3>String Class &amp; Garbage Collection</h3></div>
+      <div class="topic-body">
+        <p>Every string literal is a <code class="cls" style="color:var(--yellow)">String</code> object. Strings are <strong style="color:var(--text)">immutable</strong> — use <code class="cls" style="color:var(--yellow)">StringBuilder</code> for mutations.</p>
+        <div class="code-snippet">
+<span class="cls">String</span> s = <span class="str">"Hello"</span>;<br>
+s.<span class="fn">length</span>(); &nbsp;&nbsp;<span class="cm">// 5</span><br>
+s.<span class="fn">charAt</span>(<span class="str">0</span>); <span class="cm">// 'H'</span><br>
+s.<span class="fn">equals</span>(<span class="str">"Hello"</span>); <span class="cm">// true</span>
+        </div>
+        <p style="margin-top:.6rem"><strong style="color:var(--text)">Garbage Collection:</strong> Java automatically reclaims memory of objects with no references via the JVM's GC — no <code>delete</code> operator needed.</p>
+      </div>
+    </div>
+
+  </div><!-- /topics-grid -->
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════ UNIT II ══════════════════════════════════════════ -->
+<section class="unit-section" id="unit2">
+<div class="container">
+  <div class="unit-header">
+    <div class="unit-badge">UNIT II</div>
+    <div class="unit-title">Inheritance, Polymorphism &amp; Interfaces</div>
+    <div class="unit-sub">Inheritance types, super keyword, final, method overriding, abstract classes, interfaces, packages.</div>
+  </div>
+  <div class="topics-grid">
+
+    <!-- Inheritance Types -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">🌳</span><h3>Types of Inheritance</h3></div>
+      <div class="topic-body">
+        <div class="def-list">
+          <div class="def-item"><div class="def-term">Single</div><div class="def-desc">One subclass extends one superclass.</div></div>
+          <div class="def-item"><div class="def-term">Hierarchical</div><div class="def-desc">Several classes extend the same superclass.</div></div>
+          <div class="def-item"><div class="def-term">Multilevel</div><div class="def-desc">A class derives from a derived class (A → B → C).</div></div>
+          <div class="def-item"><div class="def-term">Multiple</div><div class="def-desc">Not directly supported in Java — achieved via <strong style="color:var(--blue)">interfaces</strong>.</div></div>
+          <div class="def-item"><div class="def-term">Hybrid</div><div class="def-desc">Combination of more than one inheritance type.</div></div>
+        </div>
+        <div class="code-snippet">
+<span class="kw">class</span> <span class="cls">Animal</span> { ... }<br>
+<span class="kw">class</span> <span class="cls">Dog</span> <span class="kw">extends</span> <span class="cls">Animal</span> { ... }
+        </div>
+      </div>
+    </div>
+
+    <!-- super keyword -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">⬆️</span><h3>super Keyword</h3></div>
+      <div class="topic-body">
+        <p>Two uses of <code style="color:var(--purple)">super</code>:</p>
+        <div class="def-list">
+          <div class="def-item"><div class="def-term">Call superclass constructor</div><div class="def-desc"><code>super(params)</code> — must be the <em>first statement</em> in the subclass constructor.</div></div>
+          <div class="def-item"><div class="def-term">Access hidden superclass member</div><div class="def-desc"><code>super.member</code> — access a variable or method shadowed by the subclass.</div></div>
+        </div>
+        <div class="info-box">⚠️ Superclass constructor always executes first, then the subclass constructor.</div>
+      </div>
+    </div>
+
+    <!-- final -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">🔒</span><h3>final Keyword</h3></div>
+      <div class="topic-body">
+        <div class="def-list">
+          <div class="def-item"><div class="def-term">final variable</div><div class="def-desc">Creates a named constant. Value cannot change after assignment.</div></div>
+          <div class="def-item"><div class="def-term">final method</div><div class="def-desc">Cannot be overridden in any subclass.</div></div>
+          <div class="def-item"><div class="def-term">final class</div><div class="def-desc">Cannot be subclassed. Implicitly makes all methods final.</div></div>
+        </div>
+        <div class="code-snippet">
+<span class="kw">final class</span> <span class="cls">ImmutableBox</span> { ... }<br>
+<span class="cm">// class B extends ImmutableBox → ERROR</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Method Overriding -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">🔄</span><h3>Method Overriding &amp; Dynamic Dispatch</h3></div>
+      <div class="topic-body">
+        <p>When a subclass defines a method with the <em>same name and signature</em> as a superclass method, it overrides it. The subclass version is called.</p>
+        <div class="code-snippet">
+<span class="kw">class</span> <span class="cls">A</span> { <span class="kw">void</span> <span class="fn">show</span>(){...} }<br>
+<span class="kw">class</span> <span class="cls">B</span> <span class="kw">extends</span> <span class="cls">A</span> {<br>
+&nbsp;&nbsp;<span class="kw">void</span> <span class="fn">show</span>(){ <span class="cm">// overrides A.show()</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;System.out.<span class="fn">println</span>(<span class="str">"B's show"</span>);<br>
+&nbsp;&nbsp;}<br>
+}
+        </div>
+        <p style="margin-top:.6rem"><strong style="color:var(--text)">Dynamic Method Dispatch</strong> — runtime polymorphism. A superclass reference can hold a subclass object; the correct overridden method is resolved at runtime.</p>
+      </div>
+    </div>
+
+    <!-- Abstract -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">🔵</span><h3>Abstract Classes &amp; Methods</h3></div>
+      <div class="topic-body">
+        <p>An <strong style="color:var(--text)">abstract method</strong> has a signature but no body. A class with at least one abstract method must be declared <code class="kw" style="color:var(--purple)">abstract</code>.</p>
+        <div class="code-snippet">
+<span class="kw">abstract class</span> <span class="cls">Shape</span> {<br>
+&nbsp;&nbsp;<span class="kw">abstract double</span> <span class="fn">area</span>(); <span class="cm">// no body</span><br>
+&nbsp;&nbsp;<span class="kw">void</span> <span class="fn">describe</span>() { ... } <span class="cm">// concrete OK</span><br>
+}<br>
+<span class="kw">class</span> <span class="cls">Circle</span> <span class="kw">extends</span> <span class="cls">Shape</span> {<br>
+&nbsp;&nbsp;<span class="kw">double</span> <span class="fn">area</span>() { <span class="kw">return</span> Math.PI*r*r; }<br>
+}
+        </div>
+        <div class="warn-box">🚫 Cannot instantiate an abstract class directly. Cannot have abstract constructors or abstract static methods.</div>
+      </div>
+    </div>
+
+    <!-- Interfaces -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">🔌</span><h3>Interfaces</h3></div>
+      <div class="topic-body">
+        <p>An interface is a collection of <strong style="color:var(--text)">method signatures and constants</strong>. All methods are implicitly <code>public abstract</code>; all variables are implicitly <code>public static final</code>.</p>
+        <div class="code-snippet">
+<span class="kw">interface</span> <span class="cls">Drawable</span> {<br>
+&nbsp;&nbsp;<span class="kw">void</span> <span class="fn">draw</span>(); <span class="cm">// implicitly abstract</span><br>
+}<br>
+<span class="kw">class</span> <span class="cls">Circle</span> <span class="kw">implements</span> <span class="cls">Drawable</span> {<br>
+&nbsp;&nbsp;<span class="kw">public void</span> <span class="fn">draw</span>() { ... }<br>
+}
+        </div>
+        <p style="margin-top:.6rem">A class can implement <em>multiple</em> interfaces. Interfaces can extend other interfaces with <code>extends</code>.</p>
+      </div>
+    </div>
+
+    <!-- Packages -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">📦</span><h3>Packages</h3></div>
+      <div class="topic-body">
+        <p>Packages are containers for classes that compartmentalize the namespace and provide access protection.</p>
+        <div class="code-snippet">
+<span class="kw">package</span> com.myapp.utils; <span class="cm">// define</span><br><br>
+<span class="kw">import</span> java.util.ArrayList; <span class="cm">// single</span><br>
+<span class="kw">import</span> java.io.*;  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm">// wildcard</span>
+        </div>
+        <p style="margin-top:.6rem">Common built-in packages: <code style="color:var(--blue)">java.lang</code> (auto-imported), <code style="color:var(--blue)">java.io</code>, <code style="color:var(--blue)">java.util</code>, <code style="color:var(--blue)">java.awt</code>, <code style="color:var(--blue)">javax.swing</code>.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════ UNIT III ══════════════════════════════════════════ -->
+<section class="unit-section" id="unit3">
+<div class="container">
+  <div class="unit-header">
+    <div class="unit-badge">UNIT III</div>
+    <div class="unit-title">Exception Handling &amp; Multithreading</div>
+    <div class="unit-sub">try-catch-throw-throws-finally, exception hierarchy, user-defined exceptions, thread lifecycle, synchronization, inter-thread communication.</div>
+  </div>
+  <div class="topics-grid">
+
+    <!-- Exception Basics -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">⚠️</span><h3>Exception Handling Basics</h3></div>
+      <div class="topic-body">
+        <p>An exception is an <strong style="color:var(--text)">abnormal condition</strong> that disrupts normal program flow. Java uses a structured mechanism: <code class="kw" style="color:var(--purple)">try / catch / finally</code>.</p>
+        <div class="code-snippet">
+<span class="kw">try</span> {<br>
+&nbsp;&nbsp;<span class="kw">int</span> x = <span class="str">10</span> / <span class="str">0</span>; <span class="cm">// ArithmeticException</span><br>
+} <span class="kw">catch</span> (<span class="cls">ArithmeticException</span> e) {<br>
+&nbsp;&nbsp;System.out.<span class="fn">println</span>(<span class="str">"Caught: "</span> + e);<br>
+} <span class="kw">finally</span> {<br>
+&nbsp;&nbsp;<span class="cm">// always runs</span><br>
+}
+        </div>
+        <div class="info-box">✅ Benefits: separates error-handling code from regular code, propagates errors up the call stack, groups error types.</div>
+      </div>
+    </div>
+
+    <!-- throw vs throws -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">🚀</span><h3>throw vs throws</h3></div>
+      <div class="topic-body">
+        <table class="note-table">
+          <tr><th>throw</th><th>throws</th></tr>
+          <tr><td>Used to explicitly throw an exception object</td><td>Declares what a method might throw</td></tr>
+          <tr><td>Used within the method body</td><td>Used in the method signature</td></tr>
+          <tr><td>Followed by an instance</td><td>Followed by class names</td></tr>
+          <tr><td>Can throw one at a time</td><td>Can declare multiple exceptions</td></tr>
+        </table>
+        <div class="code-snippet">
+<span class="kw">void</span> <span class="fn">risky</span>() <span class="kw">throws</span> <span class="cls">IOException</span> {<br>
+&nbsp;&nbsp;<span class="kw">throw new</span> <span class="cls">IOException</span>(<span class="str">"File not found"</span>);<br>
+}
+        </div>
+      </div>
+    </div>
+
+    <!-- final vs finally vs finalize -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">🆚</span><h3>final vs finally vs finalize</h3></div>
+      <div class="topic-body">
+        <div class="def-list">
+          <div class="def-item"><div class="def-term">final (keyword)</div><div class="def-desc">Restricts class/method/variable — no override, no inherit, no reassign.</div></div>
+          <div class="def-item"><div class="def-term">finally (block)</div><div class="def-desc">Always executes after try/catch, even if an exception is unhandled. Used for cleanup (closing files, etc.).</div></div>
+          <div class="def-item"><div class="def-term">finalize (method)</div><div class="def-desc">Called by GC before an object is garbage-collected. Used to release external resources.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- User Defined Exceptions -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">🛠️</span><h3>User-Defined Exceptions</h3></div>
+      <div class="topic-body">
+        <p>Create custom exceptions by extending the <code class="cls" style="color:var(--yellow)">Exception</code> class:</p>
+        <div class="code-snippet">
+<span class="kw">class</span> <span class="cls">InvalidMarkException</span> <span class="kw">extends</span> <span class="cls">Exception</span> {<br>
+&nbsp;&nbsp;<span class="cls">InvalidMarkException</span>(<span class="cls">String</span> msg) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">super</span>(msg);<br>
+&nbsp;&nbsp;}<br>
+}<br><br>
+<span class="kw">if</span>(mark > <span class="str">100</span>)<br>
+&nbsp;&nbsp;<span class="kw">throw new</span> <span class="cls">InvalidMarkException</span>(<span class="str">"Mark > 100"</span>);
+        </div>
+      </div>
+    </div>
+
+    <!-- Thread Lifecycle -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">🔄</span><h3>Thread Lifecycle</h3></div>
+      <div class="topic-body">
+        <div class="flow-diagram">
+          <div class="flow-box blue-box">New (born via <code>new Thread()</code>)</div>
+          <div class="flow-arrow">↓ start()</div>
+          <div class="flow-box green-box">Runnable (Ready / Running)</div>
+          <div class="flow-arrow">↓ sleep() / wait() / I/O block</div>
+          <div class="flow-box accent-box">Blocked / Waiting</div>
+          <div class="flow-arrow">↓ notify() / timeout / I/O done</div>
+          <div class="flow-box green-box">Runnable</div>
+          <div class="flow-arrow">↓ run() completes / stop()</div>
+          <div class="flow-box" style="color:var(--muted)">Dead (cannot restart)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Creating Threads -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">🧵</span><h3>Creating Threads</h3></div>
+      <div class="topic-body">
+        <p><strong style="color:var(--text)">Method 1: implement Runnable</strong></p>
+        <div class="code-snippet">
+<span class="kw">class</span> <span class="cls">MyTask</span> <span class="kw">implements</span> <span class="cls">Runnable</span> {<br>
+&nbsp;&nbsp;<span class="kw">public void</span> <span class="fn">run</span>() { ... }<br>
+}<br>
+<span class="cls">Thread</span> t = <span class="kw">new</span> <span class="cls">Thread</span>(<span class="kw">new</span> <span class="cls">MyTask</span>());<br>
+t.<span class="fn">start</span>();
+        </div>
+        <p style="margin-top:.6rem"><strong style="color:var(--text)">Method 2: extend Thread</strong></p>
+        <div class="code-snippet">
+<span class="kw">class</span> <span class="cls">MyThread</span> <span class="kw">extends</span> <span class="cls">Thread</span> {<br>
+&nbsp;&nbsp;<span class="kw">public void</span> <span class="fn">run</span>() { ... }<br>
+}<br>
+<span class="kw">new</span> <span class="cls">MyThread</span>().<span class="fn">start</span>();
+        </div>
+      </div>
+    </div>
+
+    <!-- Synchronization -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">🔐</span><h3>Synchronization</h3></div>
+      <div class="topic-body">
+        <p>When multiple threads access shared data, synchronization ensures <strong style="color:var(--text)">only one thread at a time</strong> enters the critical section using a monitor lock.</p>
+        <div class="code-snippet">
+<span class="cm">// synchronized method</span><br>
+<span class="kw">synchronized void</span> <span class="fn">deposit</span>(<span class="kw">int</span> amt) {<br>
+&nbsp;&nbsp;balance += amt; <span class="fn">notify</span>();<br>
+}<br><br>
+<span class="cm">// synchronized block</span><br>
+<span class="kw">synchronized</span>(obj) { ... }
+        </div>
+        <div class="info-box">💡 Inter-thread communication uses <code>wait()</code>, <code>notify()</code>, and <code>notifyAll()</code> — all defined in <code>Object</code> class because every object has a lock.</div>
+      </div>
+    </div>
+
+    <!-- Thread Priorities -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">⚡</span><h3>Thread Priorities &amp; Interruption</h3></div>
+      <div class="topic-body">
+        <p>Thread priorities (integers 1–10) determine scheduling order. Higher-priority threads preempt lower-priority ones. Equal-priority threads time-slice on modern OS.</p>
+        <div class="code-snippet">
+t.<span class="fn">setPriority</span>(<span class="cls">Thread</span>.MAX_PRIORITY); <span class="cm">// 10</span><br>
+t.<span class="fn">setPriority</span>(<span class="cls">Thread</span>.MIN_PRIORITY); <span class="cm">// 1</span>
+        </div>
+        <p style="margin-top:.6rem">Use <code class="fn" style="color:var(--blue)">interrupt()</code> to interrupt a sleeping/waiting thread (throws <code class="cls" style="color:var(--yellow)">InterruptedException</code>). Use <code class="fn" style="color:var(--blue)">isInterrupted()</code> to check status.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════ UNIT IV ══════════════════════════════════════════ -->
+<section class="unit-section" id="unit4">
+<div class="container">
+  <div class="unit-header">
+    <div class="unit-badge">UNIT IV</div>
+    <div class="unit-title">Collections, File I/O &amp; JDBC</div>
+    <div class="unit-sub">ArrayList, Vector, Stack, HashMap, Byte/Character streams, File class, JDBC drivers, connecting to databases.</div>
+  </div>
+  <div class="topics-grid">
+
+    <!-- Collections -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">📚</span><h3>Collections Framework</h3></div>
+      <div class="topic-body">
+        <p>The <strong style="color:var(--text)">Collections Framework</strong> provides a unified architecture to store and manipulate groups of objects via interfaces and classes in <code style="color:var(--blue)">java.util</code>.</p>
+        <div class="def-list">
+          <div class="def-item"><div class="def-term">List (ArrayList, LinkedList)</div><div class="def-desc">Ordered, allows duplicates. Index-based access.</div></div>
+          <div class="def-item"><div class="def-term">Set (HashSet, TreeSet)</div><div class="def-desc">No duplicates. TreeSet is sorted.</div></div>
+          <div class="def-item"><div class="def-term">Map (HashMap, Hashtable)</div><div class="def-desc">Key-value pairs. Keys are unique.</div></div>
+          <div class="def-item"><div class="def-term">Queue (PriorityQueue, Deque)</div><div class="def-desc">FIFO ordering.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ArrayList -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">📋</span><h3>ArrayList</h3></div>
+      <div class="topic-body">
+        <p>Dynamic array — grows automatically. Maintains insertion order, allows duplicates, non-synchronized.</p>
+        <div class="code-snippet">
+<span class="cls">ArrayList</span>&lt;<span class="cls">String</span>&gt; al = <span class="kw">new</span> <span class="cls">ArrayList</span>&lt;&gt;();<br>
+al.<span class="fn">add</span>(<span class="str">"Ravi"</span>);<br>
+al.<span class="fn">add</span>(<span class="str">"Vijay"</span>);<br>
+al.<span class="fn">remove</span>(<span class="str">"Ravi"</span>);<br><br>
+<span class="cm">// Iterator</span><br>
+<span class="cls">Iterator</span> itr = al.<span class="fn">iterator</span>();<br>
+<span class="kw">while</span>(itr.<span class="fn">hasNext</span>())<br>
+&nbsp;&nbsp;System.out.<span class="fn">println</span>(itr.<span class="fn">next</span>());
+        </div>
+      </div>
+    </div>
+
+    <!-- File I/O -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">📁</span><h3>File I/O — Streams</h3></div>
+      <div class="topic-body">
+        <div class="def-list">
+          <div class="def-item"><div class="def-term">Byte Streams (8-bit)</div><div class="def-desc"><code>FileInputStream</code> / <code>FileOutputStream</code> — for binary data (images, raw bytes).</div></div>
+          <div class="def-item"><div class="def-term">Character Streams (16-bit Unicode)</div><div class="def-desc"><code>FileReader</code> / <code>FileWriter</code> — for text files (reads 2 bytes at a time).</div></div>
+        </div>
+        <div class="code-snippet">
+<span class="cls">FileInputStream</span> in = <span class="kw">new</span> <span class="cls">FileInputStream</span>(<span class="str">"in.txt"</span>);<br>
+<span class="cls">FileOutputStream</span> out = <span class="kw">new</span> <span class="cls">FileOutputStream</span>(<span class="str">"out.txt"</span>);<br>
+<span class="kw">int</span> c;<br>
+<span class="kw">while</span>((c = in.<span class="fn">read</span>()) != -<span class="str">1</span>) out.<span class="fn">write</span>(c);<br>
+in.<span class="fn">close</span>(); out.<span class="fn">close</span>();
+        </div>
+        <p style="margin-top:.6rem"><strong style="color:var(--text)">File class</strong> — create directories with <code>mkdir()</code> / <code>mkdirs()</code>, list contents with <code>list()</code>.</p>
+      </div>
+    </div>
+
+    <!-- JDBC -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">🗄️</span><h3>JDBC Driver Types</h3></div>
+      <div class="topic-body">
+        <table class="note-table">
+          <tr><th>Type</th><th>Name</th><th>Mechanism</th></tr>
+          <tr><td><strong style="color:var(--accent)">1</strong></td><td>JDBC-ODBC Bridge</td><td>Uses ODBC drivers on client machine. Dev/test only.</td></tr>
+          <tr><td><strong style="color:var(--accent)">2</strong></td><td>Native-API</td><td>Converts JDBC calls to DB-specific C/C++ API.</td></tr>
+          <tr><td><strong style="color:var(--accent)">3</strong></td><td>Net Pure Java</td><td>3-tier: JDBC client → middleware → DB. Most flexible.</td></tr>
+          <tr><td><strong style="color:var(--accent)">4</strong></td><td>100% Pure Java</td><td>Direct socket to DB. Best performance. Preferred.</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- JDBC Steps -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">🔗</span><h3>JDBC — 6 Steps</h3></div>
+      <div class="topic-body">
+        <div class="def-list">
+          <div class="def-item"><div class="def-term">1. Import packages</div><div class="def-desc"><code>import java.sql.*;</code></div></div>
+          <div class="def-item"><div class="def-term">2. Register driver</div><div class="def-desc"><code>Class.forName("com.mysql.jdbc.Driver");</code></div></div>
+          <div class="def-item"><div class="def-term">3. Open connection</div><div class="def-desc"><code>conn = DriverManager.getConnection(URL, user, pass);</code></div></div>
+          <div class="def-item"><div class="def-term">4. Execute query</div><div class="def-desc"><code>stmt = conn.createStatement(); ResultSet rs = stmt.executeQuery(sql);</code></div></div>
+          <div class="def-item"><div class="def-term">5. Extract results</div><div class="def-desc"><code>while(rs.next()) { rs.getInt("id"); rs.getString("name"); }</code></div></div>
+          <div class="def-item"><div class="def-term">6. Close resources</div><div class="def-desc"><code>rs.close(); stmt.close(); conn.close();</code></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lambda -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">λ</span><h3>Lambda Expressions (Java 8+)</h3></div>
+      <div class="topic-body">
+        <p>A concise way to represent an anonymous function. Used primarily with functional interfaces.</p>
+        <div class="code-snippet">
+<span class="cm">// Before: anonymous inner class</span><br>
+<span class="cls">Runnable</span> r = <span class="kw">new</span> <span class="cls">Runnable</span>() {<br>
+&nbsp;&nbsp;<span class="kw">public void</span> <span class="fn">run</span>() { ... }<br>
+};<br><br>
+<span class="cm">// After: lambda</span><br>
+<span class="cls">Runnable</span> r = () -&gt; { ... };<br>
+<span class="cls">ArrayList</span>&lt;<span class="cls">String</span>&gt; list = ...;<br>
+list.<span class="fn">forEach</span>(s -&gt; System.out.<span class="fn">println</span>(s));
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════ UNIT V ══════════════════════════════════════════ -->
+<section class="unit-section" id="unit5">
+<div class="container">
+  <div class="unit-header">
+    <div class="unit-badge">UNIT V</div>
+    <div class="unit-title">GUI Programming — Swing &amp; Event Handling</div>
+    <div class="unit-sub">AWT hierarchy, Swing components (JButton, JLabel, JTextField, JTextArea), layout managers, events, listeners, delegation model, adapter classes.</div>
+  </div>
+  <div class="topics-grid">
+
+    <!-- Swing Intro -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">🖥️</span><h3>Swing vs AWT</h3></div>
+      <div class="topic-body">
+        <table class="note-table">
+          <tr><th>AWT</th><th>Swing</th></tr>
+          <tr><td>Platform-dependent (heavy-weight)</td><td>Platform-independent (light-weight)</td></tr>
+          <tr><td>java.awt package</td><td>javax.swing package</td></tr>
+          <tr><td>Fewer components</td><td>Rich set of components</td></tr>
+          <tr><td>Peer-based rendering</td><td>Paints itself via Java 2D</td></tr>
+        </table>
+        <p style="margin-top:.6rem">Swing applets extend <code class="cls" style="color:var(--yellow)">JApplet</code>. Add components to the <strong style="color:var(--text)">content pane</strong>, not the applet directly: <code>getContentPane().add(comp)</code>.</p>
+      </div>
+    </div>
+
+    <!-- Swing Components -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">🧩</span><h3>Core Swing Components</h3></div>
+      <div class="topic-body">
+        <div class="def-list">
+          <div class="def-item"><div class="def-term">JLabel</div><div class="def-desc">Displays text and/or an icon. Non-interactive.</div></div>
+          <div class="def-item"><div class="def-term">JTextField</div><div class="def-desc">Single-line editable text field.</div></div>
+          <div class="def-item"><div class="def-term">JTextArea</div><div class="def-desc">Multi-line editable text area.</div></div>
+          <div class="def-item"><div class="def-term">JButton</div><div class="def-desc">Push button — generates ActionEvent when clicked. Can display text and/or icon.</div></div>
+          <div class="def-item"><div class="def-term">JCheckBox</div><div class="def-desc">Toggle button — generates ItemEvent on select/deselect.</div></div>
+          <div class="def-item"><div class="def-term">JRadioButton + ButtonGroup</div><div class="def-desc">Only one radio button in a group can be selected at a time.</div></div>
+          <div class="def-item"><div class="def-term">JComboBox</div><div class="def-desc">Drop-down list — generates ItemEvent on selection.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Layout Managers -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">📐</span><h3>Layout Managers</h3></div>
+      <div class="topic-body">
+        <div class="def-list">
+          <div class="def-item"><div class="def-term">FlowLayout</div><div class="def-desc">Components placed left-to-right, wrapping to the next row.</div></div>
+          <div class="def-item"><div class="def-term">BorderLayout</div><div class="def-desc">5 regions: North, South, East, West, Center. Default for JFrame.</div></div>
+          <div class="def-item"><div class="def-term">GridLayout</div><div class="def-desc">Equal-sized cells in a grid of rows × columns.</div></div>
+        </div>
+        <div class="code-snippet">
+contentPane.<span class="fn">setLayout</span>(<span class="kw">new</span> <span class="cls">FlowLayout</span>());<br>
+contentPane.<span class="fn">setLayout</span>(<span class="kw">new</span> <span class="cls">BorderLayout</span>());<br>
+contentPane.<span class="fn">setLayout</span>(<span class="kw">new</span> <span class="cls">GridLayout</span>(<span class="str">3</span>,<span class="str">3</span>));
+        </div>
+      </div>
+    </div>
+
+    <!-- Advanced Swing -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">🗂️</span><h3>Advanced Swing Components</h3></div>
+      <div class="topic-body">
+        <div class="def-list">
+          <div class="def-item"><div class="def-term">JScrollPane</div><div class="def-desc">Wraps a component with scroll bars. Use <code>VERTICAL_SCROLLBAR_AS_NEEDED</code> constants.</div></div>
+          <div class="def-item"><div class="def-term">JTabbedPane</div><div class="def-desc">Folder-style tabs. Call <code>addTab(title, component)</code> for each tab.</div></div>
+          <div class="def-item"><div class="def-term">JTree</div><div class="def-desc">Hierarchical tree view. Generates TreeExpansionEvent.</div></div>
+          <div class="def-item"><div class="def-term">JTable</div><div class="def-desc">Rows-and-columns data grid. Constructed with 2D Object array + column headings array.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delegation Event Model -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">🎯</span><h3>Delegation Event Model</h3></div>
+      <div class="topic-body">
+        <p>Modern event handling: a <strong style="color:var(--text)">source</strong> generates an event and sends it to registered <strong style="color:var(--text)">listeners</strong>. Three components:</p>
+        <div class="def-list">
+          <div class="def-item"><div class="def-term">Event</div><div class="def-desc">Object describing state change (e.g. <code>ActionEvent</code>, <code>MouseEvent</code>, <code>KeyEvent</code>).</div></div>
+          <div class="def-item"><div class="def-term">Event Source</div><div class="def-desc">Component that generates the event (button, text field, etc.). Registers listeners via <code>addXxxListener()</code>.</div></div>
+          <div class="def-item"><div class="def-term">Event Listener</div><div class="def-desc">Object notified when an event occurs. Implements the corresponding listener interface.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mouse & Key Events -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">🖱️</span><h3>Mouse &amp; Keyboard Events</h3></div>
+      <div class="topic-body">
+        <p><strong style="color:var(--text)">MouseEvent types:</strong></p>
+        <div class="buzz-grid">
+          <span class="buzz-pill">MOUSE_CLICKED</span><span class="buzz-pill">MOUSE_PRESSED</span>
+          <span class="buzz-pill">MOUSE_RELEASED</span><span class="buzz-pill">MOUSE_MOVED</span>
+          <span class="buzz-pill">MOUSE_DRAGGED</span><span class="buzz-pill">MOUSE_ENTERED</span>
+          <span class="buzz-pill">MOUSE_EXITED</span>
+        </div>
+        <p style="margin-top:.75rem"><strong style="color:var(--text)">Key events:</strong> <code>KEY_PRESSED</code> → <code>KEY_TYPED</code> → <code>KEY_RELEASED</code>. Implement <code class="cls" style="color:var(--yellow)">KeyListener</code> and call <code>requestFocus()</code> to receive keyboard events.</p>
+        <div class="code-snippet">
+<span class="kw">public void</span> <span class="fn">keyTyped</span>(<span class="cls">KeyEvent</span> ke) {<br>
+&nbsp;&nbsp;msg += ke.<span class="fn">getKeyChar</span>();<br>
+&nbsp;&nbsp;<span class="fn">repaint</span>();<br>
+}
+        </div>
+      </div>
+    </div>
+
+    <!-- Adapter Classes -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">🔧</span><h3>Adapter Classes</h3></div>
+      <div class="topic-body">
+        <p>Adapter classes provide <strong style="color:var(--text)">empty implementations</strong> of all methods in a listener interface. Extend one and override only the methods you need — no need to implement unused callbacks.</p>
+        <table class="note-table">
+          <tr><th>Adapter Class</th><th>Interface</th></tr>
+          <tr><td>MouseAdapter</td><td>MouseListener</td></tr>
+          <tr><td>MouseMotionAdapter</td><td>MouseMotionListener</td></tr>
+          <tr><td>KeyAdapter</td><td>KeyListener</td></tr>
+          <tr><td>WindowAdapter</td><td>WindowListener</td></tr>
+          <tr><td>ComponentAdapter</td><td>ComponentListener</td></tr>
+        </table>
+        <div class="code-snippet">
+<span class="kw">class</span> <span class="cls">MyMouse</span> <span class="kw">extends</span> <span class="cls">MouseAdapter</span> {<br>
+&nbsp;&nbsp;<span class="kw">public void</span> <span class="fn">mouseClicked</span>(<span class="cls">MouseEvent</span> e) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm">// only override what you need</span><br>
+&nbsp;&nbsp;}<br>
+}
+        </div>
+      </div>
+    </div>
+
+    <!-- Simple Swing App -->
+    <div class="topic-card">
+      <div class="topic-head"><span class="topic-icon">✅</span><h3>Simple Swing Application</h3></div>
+      <div class="topic-body">
+        <div class="code-snippet">
+<span class="kw">import</span> java.awt.*;<br>
+<span class="kw">import</span> java.awt.event.*;<br>
+<span class="kw">import</span> javax.swing.*;<br><br>
+<span class="kw">public class</span> <span class="cls">SimpleApp</span> <span class="kw">extends</span> <span class="cls">JFrame</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">implements</span> <span class="cls">ActionListener</span> {<br>
+&nbsp;&nbsp;<span class="cls">JButton</span> btn = <span class="kw">new</span> <span class="cls">JButton</span>(<span class="str">"Click Me"</span>);<br>
+&nbsp;&nbsp;<span class="cls">JLabel</span>  lbl = <span class="kw">new</span> <span class="cls">JLabel</span>(<span class="str">"Hello!"</span>);<br><br>
+&nbsp;&nbsp;<span class="cls">SimpleApp</span>() {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cls">Container</span> cp = <span class="fn">getContentPane</span>();<br>
+&nbsp;&nbsp;&nbsp;&nbsp;cp.<span class="fn">setLayout</span>(<span class="kw">new</span> <span class="cls">FlowLayout</span>());<br>
+&nbsp;&nbsp;&nbsp;&nbsp;btn.<span class="fn">addActionListener</span>(<span class="kw">this</span>);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;cp.<span class="fn">add</span>(btn); cp.<span class="fn">add</span>(lbl);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">setSize</span>(<span class="str">300</span>,<span class="str">120</span>); <span class="fn">setVisible</span>(<span class="kw">true</span>);<br>
+&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;<span class="kw">public void</span> <span class="fn">actionPerformed</span>(<span class="cls">ActionEvent</span> e){<br>
+&nbsp;&nbsp;&nbsp;&nbsp;lbl.<span class="fn">setText</span>(<span class="str">"Button clicked!"</span>);<br>
+&nbsp;&nbsp;}<br>
+}
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Java.notes</div>
+  <p>JNTUH · R20A0508 · Department of Information Technology · 2021-22</p>
+  <p style="color:var(--muted);font-size:.75rem">Malla Reddy College of Engineering &amp; Technology</p>
+</footer>
+
+<script>
+// ── Hero typewriter ──
+const lines=[
+  {i:0,p:[{t:'kw',v:'public class '},{t:'cls',v:'HelloWorld'},{t:'tx',v:' {'}]},
+  {i:2,p:[{t:'cm',v:'// Java: Write once, run anywhere'}]},
+  {i:2,p:[{t:'kw',v:'public static void '},{t:'fn',v:'main'},{t:'tx',v:'(String[] args) {'}]},
+  {i:4,p:[{t:'tx',v:'System.out.'},{t:'fn',v:'println'},{t:'tx',v:'('},{t:'str',v:'"Hello, World!"'},{t:'tx',v:');'}]},
+  {i:4,p:[{t:'kw',v:'int '},{t:'tx',v:'x = '},{t:'str',v:'42'},{t:'tx',v:'; '},{t:'cm',v:'// integer'}]},
+  {i:4,p:[{t:'kw',v:'double '},{t:'tx',v:'pi = '},{t:'str',v:'3.14159'},{t:'tx',v:';'}]},
+  {i:4,p:[{t:'tx',v:'System.out.'},{t:'fn',v:'println'},{t:'tx',v:'('},{t:'str',v:'"x = "'},{t:'tx',v:' + x);'}]},
+  {i:2,p:[{t:'tx',v:'}'}]},
+  {i:0,p:[{t:'tx',v:'}'}]},
+];
+const cm={kw:'var(--purple)',cls:'var(--yellow)',fn:'var(--blue)',str:'var(--green)',cm:'var(--muted)',tx:'var(--text)'};
+const disp=document.getElementById('codeDisplay');
+let cl=0,cc=0,rl=[];
+function flat(line){let a=[];for(const p of line.p)for(const c of p.v)a.push({c,col:cm[p.t]});return a;}
+function tick(){
+  if(cl>=lines.length){disp.innerHTML=rl.join('<br>');return;}
+  const ln=lines[cl];const chars=flat(ln);
+  const pref='&nbsp;'.repeat(ln.i);
+  const vis=chars.slice(0,cc+1);
+  let html=`<span style="color:var(--border);user-select:none;display:inline-block;width:1.5rem;text-align:right;margin-right:1rem">${String(cl+1).padStart(2)}</span>${pref}`;
+  for(const c of vis){const e=c.c==='<'?'&lt;':c.c==='>'?'&gt;':c.c===' '?'&nbsp;':c.c;html+=`<span style="color:${c.col}">${e}</span>`;}
+  const tmp=[...rl];tmp[cl]=html+'<span class="cursor"></span>';
+  disp.innerHTML=tmp.join('<br>');
+  cc++;
+  if(cc>=chars.length||ln.p.length===0){rl[cl]=html;cl++;cc=0;setTimeout(tick,ln.p.length===0?70:100);}
+  else setTimeout(tick,25+Math.random()*20);
+}
+setTimeout(tick,500);
+
+// ── Scroll-reveal ──
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.style.opacity='1';e.target.style.transform='translateY(0)';}});
+},{threshold:0.08});
+document.querySelectorAll('.topic-card').forEach(el=>{
+  el.style.opacity='0';el.style.transform='translateY(18px)';
+  el.style.transition='opacity .5s ease,transform .5s ease';obs.observe(el);
+});
+</script>
+</body>
+</html>
